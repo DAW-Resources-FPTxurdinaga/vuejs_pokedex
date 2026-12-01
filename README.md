@@ -55,7 +55,7 @@ src/
   views/                  → una vista por apartado (PokedexBloque1.vue, …)
   views/PokemonCard.vue   → componente hijo reutilizable (apartado 04)
   stores/                 → stores de Pinia (auth.js, pokemon.js)
-  utils/api.js            → instancia de Axios (apartado 06)
+  views/RickMortyAxios.vue → ejemplo independiente de Axios (apartado 06)
   data/users.json         → usuarios de ejemplo para el login (apartado 07)
 public/img/               → imágenes de los cuatro pokémon de ejemplo
 docs/                     → explicaciones paso a paso
