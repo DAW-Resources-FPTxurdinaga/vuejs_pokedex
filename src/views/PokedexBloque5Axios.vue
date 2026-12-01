@@ -3,11 +3,11 @@
     <h1>{{ titulo }}</h1>
 
     <!--
-      0) Botón para cargar pokémon desde la API usando Fetch.
+      0) Botón para cargar pokémon desde la API usando Axios.
       Usamos loading y error para mostrar estados de la petición.
     -->
     <button @click="cargarPokemons" class="btn-cargar" :disabled="loading">
-      {{ loading ? "Cargando pokémon..." : "Cargar Pokémon (Fetch)" }}
+      {{ loading ? "Cargando pokémon..." : "Cargar Pokémon (Axios)" }}
     </button>
 
     <!-- Mensaje de error si ocurre un problema en la petición -->
@@ -104,15 +104,11 @@
   También importamos el componente hijo PokemonCard.
 */
 
-// SI QUEREMOS QUE SE CARGUE AUTOMATICAMENTE SIN HACER CLICK LA LISTA DE POKEMONS
-//AÑADIMOS ONMOUNTED AL IMPORT
-
-import { ref, computed, onMounted } from "vue"
+import { ref, computed } from "vue"
+import axios from "axios"
 import PokemonCard from "./PokemonCard.vue"
-//Importamos la configuración de Axios
-import api from "../utils/api"
 
-const titulo = ref("Pokedex con VueJS + Fetch")
+const titulo = ref("Pokedex con VueJS + Axios")
 
 // mostrarInfo controla si aparece la sección informativa.
 // Lo usamos con v-show en el template.
@@ -126,35 +122,55 @@ const error = ref(null)
 // La lista de pokémon ya no es estática: ahora vendrá de la API.
 const pokemons = ref([])
 
-/* Petición API con Fetch: esta función obtiene los 20 primeros pokemons */
-  
+/* Petición API con Axios: esta función obtiene los 20 primeros pokemons */
+
 async function cargarPokemons() {
   loading.value = true
   error.value = null
   pokemons.value = []
 
   try {
-    // 1) Petición inicial con axios
-    const respuesta = await api.get("/pokemon?limit=20")
+    // 1) La lista solo trae nombre y url de cada pokémon.
+    //
+    //    params o datos en la URL: el resultado es el mismo (...pokemon?limit=20).
+    //      - En la URL:   axios.get("https://pokeapi.co/api/v2/pokemon?limit=20")
+    //      - Con params:  axios.get(url, { params: { limit: 20 } })
+    //    Con params, Axios añade el "?" y los "&" por nosotros y codifica los
+    //    caracteres especiales (espacios, tildes...). Es más cómodo y menos propenso
+    //    a errores cuando los valores vienen de variables (ej: params: { name: search.value }).
+    //    Para un valor fijo como este, escribirlo en la URL también es correcto.
+    const respuesta = await axios.get("https://pokeapi.co/api/v2/pokemon", {
+      params: { limit: 20 }
+    })
     const lista = respuesta.data.results
 
-    // 2) Peticiones en paralelo para cada pokémon
-    const detalles = await Promise.all(
-      lista.map(async (p) => {
-        const info = await api.get(p.url)
-        const data = info.data
+    // 2) Para tipos e imagen hay que pedir el detalle de cada pokémon (20 peticiones).
+    //    Con un bucle, cada petición espera a que termine la anterior.
+    const detalles = []
+    for (const p of lista) {
+      const detalle = await axios.get(p.url)
+      detalles.push(detalle.data) // los datos están en .data
+    }
 
-        return {
-          id: data.id,
-          nombre: data.name,
-          tipos: data.types.map(t => t.type.name),
-          imagen: data.sprites.other["official-artwork"].front_default,
-          favorito: false
-        }
-      })
-    )
+    // 3) Nos quedamos solo con los datos que necesitamos
+    pokemons.value = detalles.map(data => ({
+      id: data.id,
+      nombre: data.name,
+      tipos: data.types.map(t => t.type.name),
+      imagen: data.sprites.other["official-artwork"].front_default,
+      favorito: false
+    }))
 
-    pokemons.value = detalles
+    /*
+      Versión más rápida con Promise.all (solo cambia el paso 2):
+      lanza las 20 peticiones a la vez y espera a que terminen todas.
+
+        const respuestas = await Promise.all(lista.map(p => axios.get(p.url)))
+        const detalles = respuestas.map(r => r.data)
+
+      El resto del código queda igual. Si una petición falla, falla el conjunto
+      y se ejecuta el catch.
+    */
   } catch (err) {
     console.error("Error al cargar con Axios:", err.message)
     error.value = "No se pudieron cargar los pokémon. Inténtalo de nuevo más tarde."
@@ -162,12 +178,6 @@ async function cargarPokemons() {
     loading.value = false
   }
 }
-
-// Si queremos que se carguen los pokémon al montar el componente,
-// llamamos a cargarPokemons() dentro de onMounted().
-/*onMounted(() => {
-  cargarPokemons()
-})*/
 
 const search = ref("")
 const tipoSeleccionado = ref("todos")
