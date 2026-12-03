@@ -14,6 +14,7 @@ import PokedexBloque4Fetch from "../views/PokedexBloque4Fetch.vue"
 import PokedexBloque5Axios from "../views/PokedexBloque5Axios.vue"
 import PokedexBloque6Pinia from "../views/PokedexBloque6Pinia.vue"
 import PokedexBloque7Pinia from "../views/PokedexBloque7Pinia.vue"
+import PokedexBloque7PiniaAxios from "../views/PokedexBloque7PiniaAxios.vue"
 
 // Página de inicio y página 404 (archivos .vue, no plantillas en cadena:
 // la build de Vue que usa Vite no incluye el compilador de plantillas)
@@ -40,6 +41,7 @@ const routes = [
   { path: "/axios",   name: "axios",   component: PokedexBloque5Axios },
   { path: "/pinia",   name: "pinia",   component: PokedexBloque6Pinia },
   { path: "/pinia-fav", name: "pinia-fav", component: PokedexBloque7Pinia },
+  { path: "/pinia-axios", name: "pinia-axios", component: PokedexBloque7PiniaAxios },
 
   // Ruta dinámica: /pokemon/25
   // Explicación: cualquier componente puede recibir parámetros desde la URL

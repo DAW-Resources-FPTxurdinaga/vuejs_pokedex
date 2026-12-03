@@ -48,6 +48,7 @@ const enlaces = [
   { ruta: '/axios', texto: '06 · Axios' },
   { ruta: '/pinia', texto: '07 · Pinia (login)' },
   { ruta: '/pinia-fav', texto: '08 · Pinia (favoritos)' },
+  { ruta: '/pinia-axios', texto: '08b · Axios + Pinia' },
   { ruta: '/pokemon/25', texto: '09 · Rutas y detalle' }
 ]
 </script>
